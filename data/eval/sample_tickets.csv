@@ -1,0 +1,61 @@
+text,category,priority
+"I was billed $49 twice this month, please refund one of the charges.",billing,high
+"How do I download last year's invoices for my accountant?",billing,low
+"My card was declined but the money still left my account. I need it back today, rent is due.",billing,urgent
+"Can you add our VAT number to future invoices?",billing,low
+"I cancelled within a week of buying and still haven't received my refund after 12 days.",billing,high
+"What's the price difference between the Pro and Business plans?",billing,low
+"Please switch me from monthly to annual billing before my next renewal on the 15th.",billing,medium
+"You charged my card after I cancelled. This is the third time I'm writing about it.",billing,high
+"Someone made unauthorized purchases on my account using my saved card!",billing,urgent
+"We need to add 5 seats for new hires starting Monday.",billing,medium
+"Is there a student discount?",billing,low
+"The prorated charge on my upgrade looks wrong, it's higher than the plan price.",billing,medium
+"The app crashes every time I open the reports tab.",technical,high
+"Our dashboard shows 503 errors for every user, nothing loads and we're losing sales.",technical,urgent
+"Sync between the mobile and desktop app takes about 10 minutes, it used to be instant.",technical,medium
+"The export button is slightly misaligned on small screens.",technical,low
+"Our webhook endpoint stopped receiving events since yesterday's update.",technical,high
+"API requests return 429 even though we're well under the rate limit.",technical,high
+"Production integration is down, all orders are failing at checkout.",technical,urgent
+"Dark mode text is hard to read in the settings page.",technical,low
+"PDF export fails for documents over 50 pages; smaller ones work fine.",technical,medium
+"The calendar integration duplicates every event I create.",technical,medium
+"Push notifications stopped working on Android after the latest version.",technical,medium
+"Is there a way to make the search faster? It's a bit slow on big projects.",technical,low
+"I can't log in, the password reset email never arrives.",account,high
+"How do I change the email address on my profile?",account,low
+"My account was hacked, someone changed my password and email!",account,urgent
+"I lost my phone and can't get past two-factor authentication.",account,high
+"Please delete my account and all my data.",account,medium
+"How do I enable SSO for our company?",account,low
+"My account is locked after too many attempts and I have a client demo in an hour.",account,high
+"Can I change my username?",account,low
+"I want to transfer ownership of the workspace to my colleague before I leave on Friday.",account,medium
+"I'm not receiving any login codes by SMS.",account,high
+"Where can I see which devices are signed in to my account?",account,low
+"An ex-employee still has admin access to our workspace, please remove them now.",account,urgent
+"My order hasn't arrived and tracking hasn't updated in 8 days.",shipping,high
+"Can I change the delivery address for the order I placed an hour ago?",shipping,medium
+"The parcel arrived damaged and the glass is broken.",shipping,high
+"How long does express delivery take?",shipping,low
+"I received the wrong item, I ordered blue and got red.",shipping,medium
+"Tracking says delivered but there's nothing at my door.",shipping,high
+"Do you ship to Canada?",shipping,low
+"This is the second order in a row that arrived late, I need this one for a wedding tomorrow.",shipping,urgent
+"The box was a bit dented but the item is fine, just letting you know.",shipping,low
+"One of the three items in my order is missing.",shipping,medium
+"Can I pick up my order instead of delivery?",shipping,low
+"My package was returned to sender, can you resend it?",shipping,medium
+"Love the new design, keep it up!",other,low
+"Do you have a partner programme for agencies?",other,low
+"I'd like to suggest a feature: recurring tasks.",other,low
+"Are you hiring for remote positions?",other,low
+"I'm a journalist writing about your company, who can I talk to?",other,medium
+"Your support agent was rude to me yesterday and I want to make a formal complaint.",other,medium
+"Our lawyer will contact you about the contract terms if this isn't resolved.",other,urgent
+"Do you have a public roadmap?",other,low
+"Can I get a quote for 200 users for our school?",other,medium
+"Thanks for the quick help last week!",other,low
+"Is your data stored in the EU?",other,medium
+"Where can I find your accessibility statement?",other,low

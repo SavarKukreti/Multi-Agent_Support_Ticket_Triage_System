@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support Inbox</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --surface-2: #f1f3f6; --border: #e2e5ea;
+    --text: #1b1f24; --muted: #5d6673; --accent: #2457d6; --accent-text: #ffffff; --accent-soft: #e8eefc;
+    --urgent: #c62828; --urgent-bg: #fdecea; --high: #b45309; --high-bg: #fff3e0;
+    --medium: #1f5fae; --medium-bg: #e8f0fb; --low: #546070; --low-bg: #eef0f3;
+    --ok: #1e7a3c; --ok-bg: #e7f5ec; --warn: #8a5a00; --warn-bg: #fff6dd;
+    --radius: 10px; --shadow: 0 1px 2px rgba(0,0,0,.05), 0 2px 8px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111418; --surface: #1a1e24; --surface-2: #222830; --border: #2e353f;
+      --text: #e6e9ee; --muted: #9aa4b2; --accent: #6b93ff; --accent-text: #0d1117; --accent-soft: #1f2a44;
+      --urgent: #ff7b72; --urgent-bg: #3a1d1d; --high: #f0a35a; --high-bg: #3a2a17;
+      --medium: #79a8ff; --medium-bg: #1b2a44; --low: #a3adba; --low-bg: #262c34;
+      --ok: #5fd38a; --ok-bg: #173323; --warn: #f2c45a; --warn-bg: #3a3016;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 20px 16px 40px; }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0; }
+  .sub { color: var(--muted); margin: 2px 0 0; }
+
+  .btn { border: 1px solid var(--border); background: var(--surface); padding: 9px 16px; border-radius: 8px;
+         cursor: pointer; font-weight: 500; }
+  .btn:hover { background: var(--surface-2); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.danger { color: var(--urgent); }
+  .btn:disabled { opacity: .55; cursor: wait; }
+  .btn.small { padding: 4px 10px; font-size: 13px; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+  .step { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+          padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; }
+  .step b { display: block; }
+  .step span { color: var(--muted); font-size: 13px; }
+  .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent);
+         display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+
+  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 16px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .tab { background: none; border: none; padding: 10px 14px; cursor: pointer; color: var(--muted); font-weight: 500;
+         border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+  .count { display: inline-block; min-width: 22px; padding: 0 7px; border-radius: 11px; background: var(--surface-2);
+           font-size: 12px; margin-left: 6px; text-align: center; }
+  .tab[aria-selected="true"] .count { background: var(--accent); color: var(--accent-text); }
+
+  .layout { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; }
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px;
+          cursor: pointer; text-align: left; width: 100%; box-shadow: var(--shadow); }
+  .item:hover { border-color: var(--accent); }
+  .item[aria-current="true"] { border-color: var(--accent); outline: 2px solid var(--accent-soft); }
+  .item .top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .item .subj { font-weight: 600; margin: 6px 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item .meta { color: var(--muted); font-size: 13px; }
+
+  .badge { display: inline-block; padding: 1px 9px; border-radius: 11px; font-size: 12px; font-weight: 600; text-transform: capitalize; }
+  .p-urgent { color: var(--urgent); background: var(--urgent-bg); }
+  .p-high { color: var(--high); background: var(--high-bg); }
+  .p-medium { color: var(--medium); background: var(--medium-bg); }
+  .p-low { color: var(--low); background: var(--low-bg); }
+  .cat { color: var(--muted); background: var(--surface-2); }
+
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px;
+           box-shadow: var(--shadow); min-width: 0; }
+  .panel h2 { font-size: 19px; margin: 0 0 2px; }
+  .section { margin-top: 22px; }
+  .section h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; }
+  .quote { background: var(--surface-2); border-left: 3px solid var(--border); border-radius: 6px; padding: 12px 14px;
+           white-space: pre-wrap; overflow-wrap: anywhere; }
+  .labels { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
+  .labels label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+  select, input[type=text], textarea { background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+           padding: 8px 10px; min-width: 150px; }
+  textarea { width: 100%; min-height: 220px; resize: vertical; line-height: 1.55; }
+  .why { color: var(--muted); font-size: 13px; margin-top: 8px; }
+  .source { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  details { margin-top: 6px; }
+  summary { cursor: pointer; color: var(--accent); font-size: 13px; }
+  .article { background: var(--surface-2); border-radius: 6px; padding: 10px 12px; margin-top: 6px; font-size: 13px; }
+  .history { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+  .history li { display: flex; gap: 10px; align-items: baseline; font-size: 14px; flex-wrap: wrap; }
+  .history .date { color: var(--muted); font-size: 13px; min-width: 86px; }
+  .repeat { color: var(--high); font-size: 12px; font-weight: 600; }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 22px; padding-top: 18px;
+             border-top: 1px solid var(--border); }
+  .actions .hint { color: var(--muted); font-size: 13px; margin-left: auto; }
+  .note { width: 100%; }
+
+  .banner { border-radius: 8px; padding: 10px 14px; margin-top: 14px; font-size: 14px; }
+  .banner.warn { background: var(--warn-bg); color: var(--warn); }
+  .banner.ok { background: var(--ok-bg); color: var(--ok); }
+  .banner.info { background: var(--accent-soft); color: var(--text); }
+
+  .empty { text-align: center; color: var(--muted); padding: 50px 20px; }
+  .empty b { display: block; color: var(--text); font-size: 17px; margin-bottom: 4px; }
+
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: var(--bg);
+           padding: 10px 18px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
+  .toast.show { opacity: 1; }
+
+  dialog { border: 1px solid var(--border); border-radius: 12px; padding: 0; width: min(560px, calc(100vw - 32px));
+           background: var(--surface); color: var(--text); }
+  dialog::backdrop { background: rgba(0,0,0,.4); }
+  .dlg { padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
+  .dlg h2 { margin: 0; font-size: 18px; }
+  .dlg label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+  .dlg textarea { min-height: 110px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dlg .row { display: flex; gap: 10px; justify-content: flex-end; }
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent;
+             border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .actions .hint { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Support Inbox</h1>
+      <p class="sub">The AI reads each ticket and writes a reply. You check it and decide what gets sent.</p>
+    </div>
+    <button class="btn" id="newBtn">+ Add a test ticket</button>
+  </header>
+
+  <div class="steps" aria-label="How it works">
+    <div class="step"><div class="num">1</div><div><b>A ticket arrives</b><span>From a customer, or add a test one.</span></div></div>
+    <div class="step"><div class="num">2</div><div><b>The AI prepares it</b><span>Sets topic and urgency, checks help articles and past tickets, writes a reply.</span></div></div>
+    <div class="step"><div class="num">3</div><div><b>You decide</b><span>Fix anything, then send it, or take the ticket over yourself.</span></div></div>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="review">Waiting for you<span class="count" id="c-review">0</span></button>
+    <button class="tab" role="tab" data-tab="manual">You're handling<span class="count" id="c-manual">0</span></button>
+    <button class="tab" role="tab" data-tab="resolved">Sent<span class="count" id="c-resolved">0</span></button>
+  </nav>
+
+  <div class="layout">
+    <div class="list" id="list"></div>
+    <section class="panel" id="detail"></section>
+  </div>
+</div>
+
+<dialog id="newDlg">
+  <form class="dlg" id="newForm" method="dialog">
+    <h2>Add a test ticket</h2>
+    <p class="sub" style="margin:0">Pretend to be a customer. The AI will prepare the ticket and put it in your inbox.</p>
+    <div>
+      <div class="sub" style="font-size:13px;margin-bottom:4px">Quick examples</div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <label>Customer <select id="f-customer" required></select></label>
+    <label>Subject <input type="text" id="f-subject" maxlength="300" placeholder="e.g. Charged twice"></label>
+    <label>Message <textarea id="f-body" required maxlength="10000" placeholder="What the customer wrote…"></textarea></label>
+    <div class="row">
+      <button class="btn" type="button" id="cancelNew">Cancel</button>
+      <button class="btn primary" type="submit" id="submitNew">Send to AI</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const CATEGORIES = ["billing", "technical", "account", "shipping", "other"];
+const PRIORITIES = ["urgent", "high", "medium", "low"];
+const CAT_LABEL = { billing: "Billing", technical: "Technical problem", account: "Account & login", shipping: "Shipping", other: "Other" };
+const PRI_LABEL = { urgent: "Urgent", high: "High", medium: "Medium", low: "Low" };
+const SAMPLES = [
+  { c: "C101", s: "Charged twice", b: "I was charged twice for my November invoice. Please refund the duplicate." },
+  { c: "C102", s: "Order late again", b: "My order still hasn't arrived and tracking hasn't moved in 7 days. This is the third time!" },
+  { c: "C103", s: "Everything is down", b: "All our users get 502 errors since 9am, nothing loads and we are losing sales." },
+  { c: "C104", s: "Locked out", b: "I lost my phone and can't get past two-factor authentication." },
+];
+
+let tab = "review", selected = null, customers = {}, items = [];
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { headers: { "content-type": "application/json" }, ...opts });
+  if (!r.ok) {
+    let msg = r.statusText;
+    try { const j = await r.json(); msg = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail); } catch {}
+    throw new Error(msg);
+  }
+  return r.json();
+}
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function parseDate(s) {
+  if (!s) return null;
+  let iso = String(s).replace(" ", "T");
+  if (!/[zZ]|[+-]\d\d:?\d\d$/.test(iso)) iso += "Z";
+  const d = new Date(iso); return isNaN(d) ? null : d;
+}
+function ago(s) {
+  const d = parseDate(s); if (!d) return "";
+  const m = Math.max(0, Math.round((Date.now() - d) / 60000));
+  if (m < 1) return "just now"; if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60); if (h < 24) return `${h} h ago`;
+  return d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+}
+function dateShort(s) { const d = parseDate(s); return d ? d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : ""; }
+
+const priBadge = (p) => p ? `<span class="badge p-${esc(p)}">${esc(PRI_LABEL[p] || p)}</span>` : "";
+const catBadge = (c) => c ? `<span class="badge cat">${esc(CAT_LABEL[c] || c)}</span>` : "";
+const customerName = (id) => customers[id]?.name ? `${customers[id].name}` : id;
+
+async function refreshCounts() {
+  const s = await api("/summary");
+  $("c-review").textContent = s.needs_review || 0;
+  $("c-manual").textContent = s.manual_queue || 0;
+  $("c-resolved").textContent = s.resolved || 0;
+}
+
+async function loadList(keepSelection = true) {
+  const path = { review: "/review-queue", manual: "/manual-queue", resolved: "/resolved" }[tab];
+  items = await api(path);
+  if (!keepSelection || !items.some((t) => t.ticket_id === selected)) selected = items[0]?.ticket_id ?? null;
+  renderList();
+  await renderDetail();
+  refreshCounts();
+}
+
+function renderList() {
+  document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  const list = $("list");
+  if (!items.length) {
+    const msg = { review: ["All caught up", "No tickets are waiting for you."],
+                  manual: ["Nothing here", "Tickets you reject end up here so you can answer them yourself."],
+                  resolved: ["No replies sent yet", "Approved replies show up here."] }[tab];
+    list.innerHTML = `<div class="panel empty"><b>${msg[0]}</b>${msg[1]}</div>`;
+    return;
+  }
+  list.innerHTML = items.map((t) => `
+    <button class="item" data-id="${esc(t.ticket_id)}" aria-current="${t.ticket_id === selected}">
+      <div class="top">${priBadge(t.priority)}<span class="meta">${esc(ago(t.created_at))}</span></div>
+      <div class="subj">${esc(t.subject || "(no subject)")}</div>
+      <div class="meta">${esc(customerName(t.customer_id))} · ${esc(CAT_LABEL[t.category] || "Not labelled")}</div>
+    </button>`).join("");
+  list.querySelectorAll(".item").forEach((el) => el.addEventListener("click", () => {
+    selected = el.dataset.id; renderList(); renderDetail();
+  }));
+}
+
+function historyHtml(history, category) {
+  if (!history?.length) return `<p class="sub" style="margin:0">This is the customer's first ticket.</p>`;
+  return `<ul class="history">${history.map((h) => `
+    <li><span class="date">${esc(dateShort(h.created_at))}</span>
+        <span>${esc(h.subject || "(no subject)")}</span>
+        ${h.category === category ? `<span class="repeat">same topic</span>` : `<span class="meta" style="color:var(--muted);font-size:13px">${esc(CAT_LABEL[h.category] || h.category || "")}</span>`}
+    </li>`).join("")}</ul>`;
+}
+
+function header(t) {
+  return `<h2>${esc(t.subject || "(no subject)")}</h2>
+    <div class="sub">#${esc(t.ticket_id)} · ${esc(customerName(t.customer_id))}
+      ${customers[t.customer_id]?.plan ? ` · ${esc(customers[t.customer_id].plan)} plan` : ""} · received ${esc(ago(t.created_at))}</div>`;
+}
+
+async function renderDetail() {
+  const panel = $("detail");
+  if (!selected) {
+    panel.innerHTML = `<div class="empty"><b>${tab === "review" ? "Nothing to review" : "Select a ticket"}</b>
+      ${tab === "review" ? "New tickets appear here once the AI has prepared them. Use “Add a test ticket” to try it." : ""}</div>`;
+    return;
+  }
+  const id = selected;
+  const view = await api(`/tickets/${id}`);
+  if (id !== selected) return;
+  const t = view.ticket;
+
+  if (tab !== "review" || !view.awaiting_review) {
+    const reply = view.replies.at(-1);
+    panel.innerHTML = `${header(t)}
+      <div style="margin-top:8px">${priBadge(t.priority)} ${catBadge(t.category)}</div>
+      ${t.status === "manual_queue" ? `<div class="banner warn">You chose to handle this ticket yourself. Reply to the customer directly from your email or helpdesk.</div>` : ""}
+      ${t.status === "resolved" ? (reply
+        ? `<div class="banner ok">Reply approved and sent.</div>`
+        : `<div class="banner info">Resolved before this inbox was set up. No reply is stored here.</div>`) : ""}
+      <div class="section"><h3>What the customer wrote</h3><div class="quote">${esc(t.body)}</div></div>
+      ${reply ? `<div class="section"><h3>Reply that was sent</h3><div class="quote">${esc(reply.body)}</div>
+        ${reply.reviewer_note ? `<div class="why">Your note: ${esc(reply.reviewer_note)}</div>` : ""}</div>` : ""}
+      ${t.status === "manual_queue" && view.triage.draft ? `<div class="section"><details><summary>Show the AI's rejected draft</summary>
+        <div class="quote" style="margin-top:6px">${esc(view.triage.draft)}</div></details></div>` : ""}`;
+    return;
+  }
+
+  const r = await api(`/tickets/${id}/review`);
+  if (id !== selected) return;
+  const docs = r.kb_docs || [];
+  const cited = docs.find((d) => d.article_id === r.cited_article);
+  const others = docs.filter((d) => d !== cited);
+  const opt = (vals, labels, cur) => vals.map((v) => `<option value="${v}" ${v === cur ? "selected" : ""}>${labels[v]}</option>`).join("");
+
+  panel.innerHTML = `${header(t)}
+    ${r.flagged ? `<div class="banner warn"><b>The AI couldn't finish this ticket.</b> Check the labels and write the reply yourself in the box below.</div>` : ""}
+
+    <div class="section"><h3>What the customer wrote</h3><div class="quote">${esc(t.body)}</div></div>
+
+    <div class="section"><h3>Topic and urgency <span style="text-transform:none;letter-spacing:0;font-weight:400">— set by the AI, change if wrong</span></h3>
+      <div class="labels">
+        <label>Topic <select id="d-cat">${opt(CATEGORIES, CAT_LABEL, r.category)}</select></label>
+        <label>Urgency <select id="d-pri">${opt(PRIORITIES, PRI_LABEL, r.priority)}</select></label>
+      </div>
+      ${r.label_reason && r.label_reason !== "offline keyword rules" ? `<div class="why">AI's reason: ${esc(r.label_reason)}</div>` : ""}
+    </div>
+
+    <div class="section"><h3>Reply to send <span style="text-transform:none;letter-spacing:0;font-weight:400">— written by the AI, edit anything</span></h3>
+      <textarea id="d-reply" aria-label="Reply to send" placeholder="Write the reply to the customer…">${esc(r.draft || "")}</textarea>
+      <div class="source">${cited
+        ? `Based on help article <b>${esc(cited.title)}</b> (${esc(cited.article_id)}). Check the reply matches it.
+           <details><summary>Read the article</summary><div class="article">${esc(cited.text)}</div></details>`
+        : `The AI didn't base this on a help article. Check the facts before sending.`}
+        ${others.length ? `<details><summary>Other articles the AI looked at (${others.length})</summary>
+          ${others.map((d) => `<div class="article"><b>${esc(d.title)}</b><br>${esc(d.text)}</div>`).join("")}</details>` : ""}
+      </div>
+    </div>
+
+    <div class="section"><h3>This customer's recent tickets</h3>${historyHtml(r.history, r.category)}</div>
+
+    <div class="section"><h3>Internal note <span style="text-transform:none;letter-spacing:0;font-weight:400">— optional, not sent to the customer</span></h3>
+      <input type="text" class="note" id="d-note" maxlength="500" placeholder="e.g. Refund issued manually in Stripe">
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="approve">Approve and send reply</button>
+      <button class="btn danger" id="reject">Reject — I'll reply myself</button>
+      <span class="hint">Ctrl/⌘ + Enter to approve. Nothing is sent until you click.</span>
+    </div>`;
+
+  $("approve").addEventListener("click", () => decide("approve"));
+  $("reject").addEventListener("click", () => decide("reject"));
+}
+
+async function decide(action) {
+  const reply = $("d-reply").value.trim();
+  if (action === "approve" && !reply) { toast("Write a reply before approving."); $("d-reply").focus(); return; }
+  const r = await api(`/tickets/${selected}/review`).catch(() => null);
+  const body = { action, category: $("d-cat").value, priority: $("d-pri").value, note: $("d-note").value.trim() || null };
+  if (action === "approve" && reply !== (r?.draft || "").trim()) body.edited_reply = reply;
+  document.querySelectorAll(".actions .btn").forEach((b) => (b.disabled = true));
+  try {
+    await api(`/tickets/${selected}/review`, { method: "POST", body: JSON.stringify(body) });
+    toast(action === "approve" ? "Reply sent. Next ticket ↓" : "Moved to “You're handling”.");
+    selected = null;
+    await loadList(false);
+  } catch (e) {
+    toast(`Couldn't save: ${e.message}`);
+    document.querySelectorAll(".actions .btn").forEach((b) => (b.disabled = false));
+  }
+}
+
+document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => {
+  tab = b.dataset.tab; selected = null; loadList(false);
+}));
+
+document.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && $("approve") && !$("newDlg").open) decide("approve");
+});
+
+// ---- new test ticket ----
+const dlg = $("newDlg");
+$("newBtn").addEventListener("click", () => { $("newForm").reset(); dlg.showModal(); });
+$("cancelNew").addEventListener("click", () => dlg.close());
+$("chips").innerHTML = SAMPLES.map((s, i) => `<button type="button" class="btn small" data-i="${i}">${esc(s.s)}</button>`).join("");
+$("chips").addEventListener("click", (e) => {
+  const s = SAMPLES[e.target.dataset.i]; if (!s) return;
+  $("f-customer").value = s.c; $("f-subject").value = s.s; $("f-body").value = s.b;
+});
+$("newForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = $("submitNew"); btn.disabled = true; btn.innerHTML = `<span class="spinner"></span>AI is preparing…`;
+  try {
+    const v = await api("/tickets", { method: "POST", body: JSON.stringify({
+      customer_id: $("f-customer").value, subject: $("f-subject").value.trim(), body: $("f-body").value.trim() }) });
+    dlg.close();
+    tab = "review"; selected = v.ticket.ticket_id;
+    await loadList(true);
+    toast("Ticket ready for your review.");
+  } catch (err) {
+    toast(`Couldn't add ticket: ${err.message}`);
+  } finally {
+    btn.disabled = false; btn.textContent = "Send to AI";
+  }
+});
+
+(async function init() {
+  try {
+    const list = await api("/customers");
+    customers = Object.fromEntries(list.map((c) => [c.customer_id, c]));
+    $("f-customer").innerHTML = list.map((c) => `<option value="${esc(c.customer_id)}">${esc(c.name)} (${esc(c.customer_id)})</option>`).join("");
+    await loadList(false);
+  } catch (e) {
+    $("detail").innerHTML = `<div class="empty"><b>Can't reach the server</b>${esc(e.message)}</div>`;
+  }
+})();
+</script>
+</body>
+</html>

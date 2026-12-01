@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+data/*.db
+data/chroma/
+data/eval/results.json
+.claude/
+.DS_Store
+data/*.db-shm
+data/*.db-wal
